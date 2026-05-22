@@ -1,0 +1,7 @@
+# robots.txt for Dawood Hilal Contracting
+# Domain: dawoodhilalalharbi.com
+
+User-agent: *
+Allow: /
+
+Sitemap: https://dawoodhilalalharbi.com/sitemap.xml
