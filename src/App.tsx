@@ -10,7 +10,6 @@ import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import WhatsAppCTA from './components/WhatsAppCTA';
-import CookieConsent from './components/CookieConsent';
 import SalePrompt from './components/SalePrompt';
 
 // Views Imports
@@ -171,7 +170,6 @@ function AppContent() {
       </div>
 
       <WhatsAppCTA />
-      <CookieConsent />
       <SalePrompt />
     </div>
   );
