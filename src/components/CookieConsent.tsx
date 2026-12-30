@@ -5,9 +5,11 @@
 
 import { useState, useEffect } from 'react';
 import { ShieldCheck, X } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function CookieConsent() {
   const [visible, setVisible] = useState(false);
+  const { t } = useLanguage();
 
   useEffect(() => {
     const hasConsent = localStorage.getItem('dawood_cookie_consent_approved');
@@ -27,33 +29,38 @@ export default function CookieConsent() {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-6 left-6 max-w-sm z-40 glass-panel bg-white/5 border border-white/10 p-4 rounded-xl shadow-2xl animate-in slide-in-from-bottom-6 duration-500 font-sans backdrop-blur-xl">
+    <div className="fixed bottom-6 start-6 max-w-sm z-40 bg-white border border-slate-200 p-4 rounded-xl shadow-xl animate-in slide-in-from-bottom-6 duration-500 font-sans">
       <div className="flex items-start gap-3">
-        <div className="p-2 bg-[#050B16] text-brand-gold rounded border border-white/5 shrink-0">
+        <div className="p-2 bg-emerald-50 text-brand-green rounded border border-emerald-100 shrink-0">
           <ShieldCheck className="w-5 h-5" />
         </div>
         <div className="flex-grow">
-          <div className="flex items-center justify-between">
-            <h5 className="text-white text-xs font-bold tracking-tight uppercase">Saudi Privacy Compliance</h5>
-            <button onClick={() => setVisible(false)} className="text-gray-400 hover:text-white p-0.5">
+          <div className="flex items-center justify-between gap-2">
+            <h5 className="text-brand-blue text-xs font-bold tracking-tight uppercase">
+              {t('Saudi Privacy Compliance', 'الامتثال للخصوصية السعودية')}
+            </h5>
+            <button onClick={() => setVisible(false)} className="text-slate-400 hover:text-brand-blue p-0.5 cursor-pointer" aria-label={t('Dismiss cookie notice', 'إغلاق الإشعار')}>
               <X className="w-4 h-4" />
             </button>
           </div>
-          <p className="text-[11px] text-slate-300 mt-1.5 leading-relaxed">
-            This portal uses technical parameters to optimize project load speeds in line with the National Data Governance Regulations (NDMO) of Saudi Arabia.
+          <p className="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
+            {t(
+              'This portal uses technical parameters to optimize project load speeds in line with the National Data Governance Regulations (NDMO) of Saudi Arabia.',
+              'يستخدم هذا الموقع ملفات تقنية لتحسين سرعة التصفح بما يتوافق مع ضوابط مكتب إدارة البيانات الوطنية (NDMO) في المملكة العربية السعودية.'
+            )}
           </p>
           <div className="mt-3 flex gap-2">
             <button
               onClick={handleAccept}
-              className="bg-[#C5A059] hover:bg-brand-gold-dark text-brand-navy hover:text-white font-bold text-[10px] px-3.5 py-1.5 rounded uppercase tracking-wider cursor-pointer transition-colors"
+              className="bg-brand-green hover:bg-brand-green-dark text-white font-bold text-[10px] px-3.5 py-1.5 rounded uppercase tracking-wider cursor-pointer transition-colors"
             >
-              Consent & Proceed
+              {t('Consent & Proceed', 'موافق والمتابعة')}
             </button>
             <a
               href="#/privacy"
-              className="text-slate-300 hover:text-white text-[10px] py-1.5 px-1 font-medium transition"
+              className="text-brand-blue-light hover:text-brand-blue text-[10px] py-1.5 px-1 font-medium transition"
             >
-              Learn More
+              {t('Learn More', 'معرفة المزيد')}
             </a>
           </div>
         </div>

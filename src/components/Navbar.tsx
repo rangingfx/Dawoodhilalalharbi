@@ -4,8 +4,10 @@
  */
 
 import { useState, useEffect } from 'react';
-import { Menu, X, Search, Phone, ShieldCheck, ArrowRight } from 'lucide-react';
-import { COMPANY_PROFILE, SERVICES_DATA, BLOG_DATA } from '../data';
+import { Menu, X, Search, Phone, ArrowRight } from 'lucide-react';
+import { SERVICES_DATA, BLOG_DATA } from '../data';
+import { SERVICES_AR, BLOG_AR } from '../dataAr';
+import { useLanguage } from '../context/LanguageContext';
 
 interface NavbarProps {
   currentHash: string;
@@ -17,7 +19,7 @@ export default function Navbar({ currentHash }: NavbarProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<{ type: string; title: string; link: string }[]>([]);
-  const [activeLang, setActiveLang] = useState<'EN' | 'AR'>('EN');
+  const { lang, toggleLanguage, t } = useLanguage();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -27,14 +29,12 @@ export default function Navbar({ currentHash }: NavbarProps) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Sync menu state with hash navigation
   useEffect(() => {
     setMobileMenuOpen(false);
     setSearchOpen(false);
     setSearchQuery('');
   }, [currentHash]);
 
-  // Handle Dynamic Global Search Filtering
   useEffect(() => {
     if (!searchQuery.trim()) {
       setSearchResults([]);
@@ -44,59 +44,60 @@ export default function Navbar({ currentHash }: NavbarProps) {
     const query = searchQuery.toLowerCase();
     const results: { type: string; title: string; link: string }[] = [];
 
-    // Search services
     SERVICES_DATA.forEach(s => {
-      if (s.title.toLowerCase().includes(query) || s.shortDesc.toLowerCase().includes(query)) {
-        results.push({ type: 'Service', title: s.title, link: `#/services?id=${s.id}` });
+      const ar = SERVICES_AR[s.id];
+      const title = lang === 'ar' && ar ? ar.title : s.title;
+      const desc = lang === 'ar' && ar ? ar.shortDesc : s.shortDesc;
+      if (
+        title.toLowerCase().includes(query) ||
+        desc.toLowerCase().includes(query) ||
+        s.title.toLowerCase().includes(query)
+      ) {
+        results.push({ type: t('Service', 'خدمة'), title, link: `#/services?id=${s.id}` });
       }
     });
 
-    // Search blog posts
     BLOG_DATA.forEach(b => {
-      if (b.title.toLowerCase().includes(query) || b.excerpt.toLowerCase().includes(query)) {
-        results.push({ type: 'Insight / Blog', title: b.title, link: `#/blog/${b.id}` });
+      const ar = BLOG_AR[b.id];
+      const title = lang === 'ar' && ar ? ar.title : b.title;
+      const excerpt = lang === 'ar' && ar ? ar.excerpt : b.excerpt;
+      if (
+        title.toLowerCase().includes(query) ||
+        excerpt.toLowerCase().includes(query) ||
+        b.title.toLowerCase().includes(query)
+      ) {
+        results.push({ type: t('Insight / Blog', 'مقال / رؤية'), title, link: `#/blog/${b.id}` });
       }
     });
 
-    // Hardcoded static sections
     const pages = [
-      { title: 'Corporate About details', link: '#/about' },
-      { title: 'Project Catalog list', link: '#/projects' },
-      { title: 'Industries serviced', link: '#/industries' },
-      { title: 'Safety compliance details', link: '#/safety' },
-      { title: 'Careers listings', link: '#/careers' },
-      { title: 'Contact Saudi HQ Offices', link: '#/contact' }
+      { title: t('About Us', 'من نحن'), link: '#/about' },
+      { title: t('Project Catalog', 'المشاريع المنفذة'), link: '#/projects' },
+      { title: t('Industries Serviced', 'القطاعات المستهدفة'), link: '#/industries' },
+      { title: t('Safety & Quality', 'السلامة والجودة'), link: '#/safety' },
+      { title: t('Careers', 'الوظائف'), link: '#/careers' },
+      { title: t('Contact Saudi HQ Offices', 'تواصل مع مكاتبنا'), link: '#/contact' }
     ];
 
     pages.forEach(p => {
       if (p.title.toLowerCase().includes(query)) {
-        results.push({ type: 'Company Page', title: p.title, link: p.link });
+        results.push({ type: t('Company Page', 'صفحة الشركة'), title: p.title, link: p.link });
       }
     });
 
     setSearchResults(results.slice(0, 5));
-  }, [searchQuery]);
-
-  const toggleLanguage = () => {
-    const nextLang = activeLang === 'EN' ? 'AR' : 'EN';
-    setActiveLang(nextLang);
-    alert(
-      nextLang === 'AR'
-        ? "أهلاً بك. سيتم إطلاق النسخة العربية الكاملة قريباً لدعم نمو المقاولات في المملكة العربية السعودية ٢٠٣٠."
-        : "Switching back to English. Arabic localization placeholder triggers successfully!"
-    );
-  };
+  }, [searchQuery, lang]);
 
   const menuItems = [
-    { label: 'Home', hash: '#/' },
-    { label: 'About Us', hash: '#/about' },
-    { label: 'Services', hash: '#/services' },
-    { label: 'Projects', hash: '#/projects' },
-    { label: 'Industries', hash: '#/industries' },
-    { label: 'Safety & Quality', hash: '#/safety' },
-    { label: 'Careers', hash: '#/careers' },
-    { label: 'Insights & Blog', hash: '#/blog' },
-    { label: 'Contact', hash: '#/contact' }
+    { label: t('Home', 'الرئيسية'), hash: '#/' },
+    { label: t('About Us', 'من نحن'), hash: '#/about' },
+    { label: t('Services', 'خدماتنا'), hash: '#/services' },
+    { label: t('Projects', 'المشاريع'), hash: '#/projects' },
+    { label: t('Industries', 'القطاعات'), hash: '#/industries' },
+    { label: t('Safety & Quality', 'السلامة والجودة'), hash: '#/safety' },
+    { label: t('Careers', 'الوظائف'), hash: '#/careers' },
+    { label: t('Insights & Blog', 'المدونة'), hash: '#/blog' },
+    { label: t('Contact', 'تواصل معنا'), hash: '#/contact' }
   ];
 
   const handleSearchItemClick = (link: string) => {
@@ -108,125 +109,121 @@ export default function Navbar({ currentHash }: NavbarProps) {
   return (
     <>
       {/* Top micro announcement bar */}
-      <div className="bg-brand-navy py-1.5 px-6 md:px-12 border-b border-brand-gold/10 text-xs text-slate-300 flex justify-between items-center z-50 relative font-heading">
-        <div className="flex items-center gap-3">
-          <span className="flex items-center gap-1">
-            <span className="w-1.5 h-1.5 bg-[#10B981] rounded-full animate-pulse"></span>
-            Vision 2030 Local Content Classified Contractor
+      <div className="bg-brand-blue py-1.5 px-6 md:px-12 border-b border-brand-blue-mid text-xs text-blue-50 flex justify-between items-center gap-4 z-50 relative font-heading">
+        <div className="flex items-center gap-3 min-w-0">
+          <span className="flex items-center gap-1.5 truncate">
+            <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full shrink-0"></span>
+            <span className="truncate">
+              {t('Vision 2030 Local Content Classified Contractor', 'مقاول مصنف ضمن المحتوى المحلي لرؤية 2030')}
+            </span>
           </span>
-          <span className="hidden md:inline text-slate-500">|</span>
-          <span className="hidden md:inline">MOMRA First Grade Certified</span>
+          <span className="hidden md:inline text-blue-300/60">|</span>
+          <span className="hidden md:inline text-sky-100 whitespace-nowrap">
+            {t('MOMRA First Grade Certified', 'معتمد درجة أولى لدى وزارة البلديات')}
+          </span>
         </div>
-        <div className="flex items-center gap-4">
-          <a href="tel:+966506488307" className="hover:text-brand-gold flex items-center gap-1 transition-colors duration-200">
-            <Phone className="w-3 h-3 text-brand-gold shrink-0" />
+        <div className="flex items-center gap-4 shrink-0">
+          <a href="tel:+966506488307" className="hover:text-emerald-300 flex items-center gap-1 transition-colors duration-200 whitespace-nowrap shrink-0" dir="ltr">
+            <Phone className="w-3 h-3 text-emerald-400 shrink-0" />
             <span>+966 50 648 8307</span>
           </a>
-          <span>Riyadh Office</span>
+          <span className="hidden sm:inline text-sky-100 whitespace-nowrap">
+            {t('Riyadh Office', 'مكتب الرياض')}
+          </span>
         </div>
       </div>
 
       <header
-        className={`sticky top-0 w-full z-45 transition-all duration-300 font-heading ${
+        className={`sticky top-0 w-full z-40 transition-all duration-300 font-heading ${
           scrolled
-            ? 'bg-[#050B16]/80 border-b border-white/15 shadow-xl py-3 backdrop-blur-xl'
-            : 'bg-[#050B16]/40 border-b border-white/5 py-4 backdrop-blur-md'
+            ? 'bg-white/95 border-b border-slate-200 shadow-md py-2 backdrop-blur-xl'
+            : 'bg-white border-b border-slate-200/80 py-3'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            
-            {/* Elegant Corporate Logo */}
-            <a href="#/" className="flex items-center gap-3 group">
-              <div className="w-10 h-10 border border-brand-gold/40 flex items-center justify-center bg-brand-navy-light relative rounded overflow-hidden shadow-inner shrink-0 group-hover:border-brand-gold transition-colors duration-300">
-                <div className="absolute -inset-1 bg-gradient-to-tr from-brand-gold/10 to-transparent"></div>
-                <ShieldCheck className="w-5 h-5 text-brand-gold relative group-hover:scale-110 transition-transform duration-300" />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-white text-base sm:text-lg font-bold tracking-tight leading-tight uppercase font-heading group-hover:text-brand-gold/90 transition-colors duration-200">
-                  DAWOOD HILAL
-                </span>
-                <span className="text-[10px] text-brand-gold/80 tracking-widest leading-none font-medium text-slate-400">
-                  CONTRACTING EST. / مقاولات
-                </span>
-              </div>
+          <div className="flex items-center justify-between gap-4 h-16">
+
+            {/* Corporate Logo (Text Only) */}
+            <a
+              href="#/"
+              className="text-brand-blue hover:text-brand-green text-base sm:text-lg font-bold tracking-tight leading-none font-heading transition-colors duration-200 whitespace-nowrap shrink-0"
+            >
+              {t('Dawood Hilal Alharbi', 'داود هلال الحربي')}
             </a>
 
-            {/* Desktop Navigation Links (Large display layout) */}
-            <nav className="hidden xl:flex items-center space-x-6">
+            {/* Desktop Navigation Links */}
+            <nav className="hidden xl:flex items-center gap-5">
               {menuItems.map((item, idx) => {
-                const isActive = item.hash === '#/' 
-                  ? currentHash === '#/' || currentHash === '' 
+                const isActive = item.hash === '#/'
+                  ? currentHash === '#/' || currentHash === ''
                   : currentHash.startsWith(item.hash.split('?')[0]);
                 return (
                   <a
                     key={idx}
                     href={item.hash}
-                    className={`text-sm tracking-wide font-medium relative py-1 transition-all duration-200 uppercase ${
+                    className={`text-xs tracking-wide font-semibold relative py-1.5 transition-all duration-200 uppercase whitespace-nowrap shrink-0 ${
                       isActive
-                        ? 'text-brand-gold font-semibold'
-                        : 'text-gray-300 hover:text-white'
+                        ? 'text-brand-green'
+                        : 'text-brand-blue/80 hover:text-brand-blue-light'
                     }`}
                   >
                     {item.label}
                     {isActive && (
-                      <span className="absolute bottom-0 left-0 w-full h-0.5 bg-brand-gold" />
+                      <span className="absolute bottom-0 left-0 w-full h-0.5 bg-brand-green rounded-full" />
                     )}
                   </a>
                 );
               })}
             </nav>
 
-            {/* Actions Bar (Search overlay, Language & Fast Dial Call button) */}
-            <div className="hidden lg:flex items-center space-x-4">
-              {/* Search trigger */}
+            {/* Actions Bar */}
+            <div className="hidden lg:flex items-center gap-3 shrink-0">
               <button
                 onClick={() => setSearchOpen(true)}
-                className="p-2 border border-brand-gold/10 text-gray-300 hover:text-brand-gold hover:border-brand-gold/40 rounded bg-brand-navy-light transition-all cursor-pointer"
-                title="Search website content"
+                className="p-2 border border-slate-200 text-brand-blue hover:text-brand-green hover:border-brand-green/40 rounded-lg bg-brand-surface transition-all cursor-pointer"
+                title={t('Search website content', 'البحث في الموقع')}
               >
                 <Search className="w-4 h-4" />
               </button>
 
-              {/* Language switcher */}
               <button
                 onClick={toggleLanguage}
-                className="text-xs tracking-wider px-3 py-1.5 border border-brand-gold/30 text-brand-gold hover:bg-brand-gold hover:text-brand-navy rounded font-medium transition-all duration-300 uppercase cursor-pointer"
+                className="text-xs tracking-wider px-3 py-1.5 border border-brand-blue-light/30 text-brand-blue-light hover:bg-brand-blue-light hover:text-white rounded-lg font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0"
+                aria-label={t('Switch to Arabic', 'التبديل إلى الإنجليزية')}
               >
-                {activeLang === 'EN' ? 'العربية' : 'English'}
+                {lang === 'en' ? 'العربية' : 'English'}
               </button>
 
-              {/* Instant Call Action */}
               <a
                 href="#/contact"
-                className="bg-brand-gold hover:bg-brand-gold-dark text-brand-navy text-xs font-bold px-4 py-2.5 rounded transition-all flex items-center gap-2 tracking-wide uppercase shadow"
+                className="bg-brand-green hover:bg-brand-green-dark text-white text-xs font-bold px-4 py-2.5 rounded-lg transition-all flex items-center gap-2 tracking-wide uppercase shadow-sm whitespace-nowrap shrink-0"
               >
-                <span>Request Pricing</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <span>{t('Request Pricing', 'اطلب تسعير')}</span>
+                <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
               </a>
             </div>
 
-            {/* Mobile Actions Overlay & Hamburger Trigger */}
-            <div className="flex items-center lg:hidden space-x-2">
+            {/* Mobile Actions & Hamburger */}
+            <div className="flex items-center lg:hidden gap-2">
               <button
                 onClick={() => setSearchOpen(true)}
-                className="p-2 text-gray-300 hover:text-brand-gold"
-                title="Search Content"
+                className="p-2 text-brand-blue hover:text-brand-green cursor-pointer"
+                title={t('Search Content', 'البحث')}
               >
                 <Search className="w-5 h-5" />
               </button>
-              
+
               <button
                 onClick={toggleLanguage}
-                className="text-[11px] px-2 py-1 border border-brand-gold/20 text-brand-gold rounded"
+                className="text-[11px] px-2.5 py-1 border border-brand-blue-light/30 text-brand-blue-light rounded-md font-semibold cursor-pointer whitespace-nowrap"
               >
-                {activeLang === 'EN' ? 'عربي' : 'EN'}
+                {lang === 'en' ? 'عربي' : 'EN'}
               </button>
 
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="p-2 text-gray-300 hover:text-brand-gold translate-x-1"
-                aria-label="Toggle navigation drawer"
+                className="p-2 text-brand-blue hover:text-brand-green cursor-pointer"
+                aria-label={t('Toggle navigation drawer', 'فتح أو إغلاق القائمة')}
               >
                 {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
               </button>
@@ -236,18 +233,19 @@ export default function Navbar({ currentHash }: NavbarProps) {
         </div>
       </header>
 
-      {/* Dynamic Search Modal Dialog Overlay */}
+      {/* Search Modal */}
       {searchOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-start justify-center pt-24 px-4 font-heading">
-          <div className="bg-brand-navy border border-brand-gold/30 w-full max-w-lg rounded-lg shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-250">
-            <div className="p-4 bg-brand-navy-light flex items-center justify-between border-b border-brand-gold/15">
-              <div className="flex items-center gap-2 text-gray-200">
-                <Search className="w-5 h-5 text-brand-gold" />
-                <span className="font-semibold text-sm">Search Corporate Records</span>
+        <div className="fixed inset-0 z-50 bg-brand-blue/50 backdrop-blur-sm flex items-start justify-center pt-24 px-4 font-heading">
+          <div className="bg-white border border-slate-200 w-full max-w-lg rounded-xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
+            <div className="p-4 bg-brand-blue flex items-center justify-between">
+              <div className="flex items-center gap-2 text-white">
+                <Search className="w-5 h-5 text-emerald-400" />
+                <span className="font-semibold text-sm">{t('Search Corporate Records', 'البحث في سجلات المؤسسة')}</span>
               </div>
               <button
                 onClick={() => setSearchOpen(false)}
-                className="text-gray-400 hover:text-white p-1"
+                className="text-blue-100 hover:text-white p-1 cursor-pointer"
+                aria-label={t('Close search', 'إغلاق البحث')}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -257,38 +255,47 @@ export default function Navbar({ currentHash }: NavbarProps) {
                 type="text"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Search civil construction, infrastructure, roads, blogs..."
-                className="w-full bg-brand-navy border border-brand-gold/20 rounded p-3 text-white text-sm outline-none focus:border-brand-gold transition"
+                placeholder={t(
+                  'Search civil construction, infrastructure, roads, blogs...',
+                  'ابحث عن الإنشاءات المدنية، البنية التحتية، الطرق، المقالات...'
+                )}
+                className="w-full bg-brand-surface border border-slate-200 rounded-lg p-3 text-brand-blue text-sm outline-none focus:border-brand-green transition placeholder:text-slate-400"
                 autoFocus
               />
-              
-              {/* Results area */}
+
               <div className="mt-4 space-y-2 max-h-60 overflow-y-auto">
                 {searchResults.length > 0 ? (
                   searchResults.map((res, index) => (
                     <button
                       key={index}
                       onClick={() => handleSearchItemClick(res.link)}
-                      className="w-full text-left p-3 hover:bg-brand-navy-light rounded border border-transparent hover:border-brand-gold/10 transition-all flex justify-between items-center group cursor-pointer"
+                      className="w-full text-start p-3 hover:bg-emerald-50/70 rounded-lg border border-transparent hover:border-brand-green/20 transition-all flex justify-between items-center group cursor-pointer"
                     >
                       <div>
-                        <div className="text-[10px] text-brand-gold font-medium uppercase tracking-widest">{res.type}</div>
-                        <div className="text-sm text-gray-100 font-medium group-hover:text-brand-gold transition-colors">{res.title}</div>
+                        <div className="text-[10px] text-brand-green font-semibold uppercase tracking-widest">{res.type}</div>
+                        <div className="text-sm text-brand-blue font-medium group-hover:text-brand-green transition-colors">{res.title}</div>
                       </div>
-                      <ArrowRight className="w-4 h-4 text-gray-500 group-hover:text-brand-gold transition-colors shrink-0" />
+                      <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-brand-green transition-colors shrink-0 rtl:rotate-180" />
                     </button>
                   ))
                 ) : searchQuery ? (
-                  <div className="text-center py-6 text-gray-500 text-sm">No contracting records match "{searchQuery}"</div>
+                  <div className="text-center py-6 text-slate-500 text-sm">
+                    {t(`No contracting records match "${searchQuery}"`, `لا توجد نتائج مطابقة لـ "${searchQuery}"`)}
+                  </div>
                 ) : (
                   <div className="p-2 space-y-2">
-                    <span className="text-[11px] text-slate-500 font-medium uppercase tracking-wider block">Suggested queries:</span>
+                    <span className="text-[11px] text-slate-500 font-medium uppercase tracking-wider block">
+                      {t('Suggested queries:', 'عمليات بحث مقترحة:')}
+                    </span>
                     <div className="flex flex-wrap gap-2 text-xs">
-                      {['Civil Works', 'Infrastructure Piles', 'NEOM Excavations', 'HSE Policies', 'Blog Updates'].map(item => (
+                      {(lang === 'ar'
+                        ? ['المقاولات العامة', 'البنية التحتية', 'الطرق', 'المعدات الثقيلة', 'نيوم']
+                        : ['Civil Construction', 'Infrastructure', 'Road Construction', 'Heavy Equipment', 'NEOM']
+                      ).map(item => (
                         <button
                           key={item}
                           onClick={() => setSearchQuery(item)}
-                          className="bg-brand-navy-light text-gray-300 hover:text-brand-gold border border-brand-gold/10 px-2.5 py-1 rounded cursor-pointer"
+                          className="bg-brand-surface text-brand-blue hover:text-brand-green border border-slate-200 hover:border-brand-green/30 px-2.5 py-1 rounded-md cursor-pointer transition-colors"
                         >
                           {item}
                         </button>
@@ -302,42 +309,42 @@ export default function Navbar({ currentHash }: NavbarProps) {
         </div>
       )}
 
-      {/* Responsive Mobile Drawer Menu Panel */}
+      {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 top-[112px] bg-slate-950/85 z-40 lg:hidden overflow-y-auto font-heading border-t border-brand-gold/15">
-          <div className="bg-brand-navy px-4 py-6 space-y-3 animate-in slide-in-from-top-4 duration-300">
+        <div className="fixed inset-0 top-[104px] bg-brand-blue/40 backdrop-blur-sm z-40 lg:hidden overflow-y-auto font-heading">
+          <div className="bg-white px-4 py-6 space-y-2 shadow-xl border-t border-slate-200 animate-in slide-in-from-top-4 duration-300">
             {menuItems.map((item, idx) => {
-              const isActive = item.hash === '#/' 
-                ? currentHash === '#/' || currentHash === '' 
+              const isActive = item.hash === '#/'
+                ? currentHash === '#/' || currentHash === ''
                 : currentHash.startsWith(item.hash.split('?')[0]);
               return (
                 <a
                   key={idx}
                   href={item.hash}
-                  className={`block py-3 px-4 rounded text-base font-semibold tracking-wide uppercase transition-all duration-200 ${
+                  className={`block py-3 px-4 rounded-lg text-sm font-semibold tracking-wide uppercase transition-all duration-200 ${
                     isActive
-                      ? 'bg-brand-navy-light text-brand-gold border-l-4 border-brand-gold pl-3'
-                      : 'text-gray-200 hover:text-brand-gold hover:bg-brand-navy-light'
+                      ? 'bg-emerald-50 text-brand-green'
+                      : 'text-brand-blue hover:text-brand-green hover:bg-brand-surface'
                   }`}
                 >
                   {item.label}
                 </a>
               );
             })}
-            
-            <div className="pt-6 border-t border-brand-gold/10 flex flex-col gap-4 px-4 text-center">
+
+            <div className="pt-6 border-t border-slate-200 flex flex-col gap-3 px-4 text-center">
               <a
                 href="tel:+966506488307"
-                className="border border-brand-gold/40 text-brand-gold hover:bg-brand-gold/5 py-3 rounded text-sm font-semibold tracking-wide uppercase flex items-center justify-center gap-2"
+                className="border border-brand-blue-light/40 text-brand-blue-light hover:bg-sky-50 py-3 rounded-lg text-sm font-semibold tracking-wide uppercase flex items-center justify-center gap-2 transition-colors"
               >
                 <Phone className="w-4 h-4" />
-                <span>Call Main Office</span>
+                <span>{t('Call Main Office', 'اتصل بالمكتب الرئيسي')}</span>
               </a>
               <a
                 href="#/contact"
-                className="bg-brand-gold hover:bg-brand-gold-dark text-brand-navy py-3 rounded text-sm font-bold tracking-wide uppercase shadow"
+                className="bg-brand-green hover:bg-brand-green-dark text-white py-3 rounded-lg text-sm font-bold tracking-wide uppercase shadow-sm transition-colors"
               >
-                Let's Partner Up
+                {t("Let's Partner Up", 'لنبدأ الشراكة')}
               </a>
             </div>
           </div>

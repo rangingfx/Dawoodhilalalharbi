@@ -1,36 +1,68 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 @import "tailwindcss";
 
 @theme {
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-heading: 'Space Grotesk', sans-serif;
+  --font-arabic: 'Cairo', 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
-  --color-brand-navy: #050B16;
-  --color-brand-navy-light: #0d172a;
-  --color-brand-gold: #C5A059;
-  --color-brand-gold-dark: #9C7C3C;
+  --color-brand-blue: #0B2545;
+  --color-brand-blue-mid: #134074;
+  --color-brand-blue-light: #0369A1;
+  --color-brand-green: #047857;
+  --color-brand-green-dark: #065F46;
+  --color-brand-green-light: #10B981;
+  --color-brand-surface: #F4F8FB;
 }
 
 html {
   scroll-behavior: smooth;
   font-family: var(--font-sans);
+  background-color: #FFFFFF;
+  color: #0B2545;
 }
 
-/* Custom glassmorphism and ambient lighting styles */
+html[dir="rtl"],
+html[dir="rtl"] body,
+html[dir="rtl"] .font-heading,
+html[dir="rtl"] .font-sans {
+  font-family: var(--font-arabic);
+}
+
+html[dir="rtl"] .tracking-widest,
+html[dir="rtl"] .tracking-wider,
+html[dir="rtl"] .tracking-wide {
+  letter-spacing: normal;
+}
+
+body {
+  background-color: #FFFFFF;
+  color: #0B2545;
+}
+
+/* Crisp white surface panels with subtle blue-tinted borders */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid #D6E3EE;
+  box-shadow: 0 10px 30px -15px rgba(11, 37, 69, 0.12);
+}
+
+/* Deep blue translucent panel for dark hero overlays */
+.glass-panel-dark {
+  background: rgba(11, 37, 69, 0.78);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
-.gold-gradient-text {
-  background: linear-gradient(135deg, #FFFFFF 0%, #E6C587 50%, #C5A059 100%);
+.brand-gradient-text {
+  background: linear-gradient(135deg, #FFFFFF 0%, #6EE7B7 48%, #38BDF8 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-.ambient-glowing-gold {
-  box-shadow: 0 0 50px rgba(197, 160, 89, 0.12);
+.ambient-glow-green {
+  box-shadow: 0 0 40px rgba(4, 120, 87, 0.16);
 }
-
